@@ -7,6 +7,7 @@
 #   SEED      MCMC seed                                    (default: random)
 #   THREADS   BEAST threads                                (default: number of CPUs)
 #   BURNIN    burn-in in percent for summaries             (default: 10)
+#   HEIGHTS   TreeAnnotator node-height method, e.g. median (default: CA, common ancestor)
 #   BEAGLE    1 to use BEAGLE, 0 to disable                (default: 1)
 #   RESUME    1 to resume from an existing .state file     (default: 0)
 #
@@ -48,6 +49,8 @@ done
 for trees in *.trees; do
   [ -f "$trees" ] || continue
   echo "== treeannotator $trees"
-  treeannotator -burnin "$BURNIN" -heights median "$trees" "${trees%.trees}.mcc.tree"
+  ta_args=(-burnin "$BURNIN")
+  [ -n "${HEIGHTS:-}" ] && ta_args+=(-height "$HEIGHTS")
+  treeannotator "${ta_args[@]}" "$trees" "${trees%.trees}.mcc.tree"
 done
 echo "== Done. Outputs in $(pwd)"

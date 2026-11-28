@@ -43,7 +43,7 @@ beast -version && beast -beagle_info        # check tools and BEAGLE
 beast -seed 42 -threads 4 -beagle -overwrite my_analysis.xml
 loganalyser -b 10 my_analysis.log           # command-line Tracer
 logcombiner -b 10 -log run1.log -log run2.log -o combined.log
-treeannotator -burnin 10 -heights median my_analysis.trees mcc.tree
+treeannotator -burnin 10 my_analysis.trees mcc.tree   # common-ancestor heights (2.7 default)
 figtree -graphic PDF -width 1000 -height 800 mcc.tree mcc.pdf   # headless figure
 ```
 
@@ -59,6 +59,7 @@ The job launcher runs `run_beast.sh`, configured with environment variables:
 | `SEED` | MCMC seed | random |
 | `THREADS` | BEAST threads | number of CPUs |
 | `BURNIN` | burn-in (%) for `loganalyser` / `treeannotator` | `10` |
+| `HEIGHTS` | TreeAnnotator node heights (`-height`), e.g. `median` | `CA` (common ancestor) |
 | `OUT_DIR` | output folder | `results/<xml>-seed<SEED>` |
 | `BEAGLE` | `1` to use BEAGLE | `1` |
 | `RESUME` | `1` to continue from the `.state` file | `0` |
