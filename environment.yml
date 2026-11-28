@@ -1,8 +1,12 @@
-channels: [conda-forge, bioconda]
+name: beast2
+channels:
+  - conda-forge
+  - bioconda
 dependencies:
-  - beast2        # BEAST 2.7.x
-  - beagle-lib
-  - figtree
-  - tracer
-  - openjdk       # check that version 25+ is available on conda-forge
-  - maven
+  # Pinned so that every member of the group gets the same tools.
+  # Bump deliberately, and note the change in README.md.
+  - beast2=2.7.7       # beast, beauti, treeannotator, logcombiner, loganalyser, densitree, packagemanager
+  - beagle-lib=4.2.0   # fast likelihood library used by `beast -beagle`
+  - figtree=1.4.4
+  - tracer=1.7.2
+  - openjdk=17         # runtime for FigTree and Tracer

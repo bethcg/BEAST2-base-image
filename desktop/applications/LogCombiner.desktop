@@ -1,0 +1,10 @@
+[Desktop Entry]
+Version=1.0
+Type=Application
+Name=LogCombiner
+Comment=Combine logs and tree files of several runs
+Exec=/opt/conda/envs/beast2/bin/logcombiner
+Icon=/opt/beast2-tools/icons/logcombiner.png
+Terminal=false
+Path=/home/jovyan/work
+Categories=Science;Biology;

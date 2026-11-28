@@ -1,0 +1,46 @@
+#!/usr/bin/env bash
+# Install the BEAST 2 packages listed in beast-packages.txt files.
+#
+# Lists are read from (all that exist):
+#   - the beast-packages.txt shipped with this environment ($BEAST2_TOOLS)
+#   - $RENKU_MOUNT_DIR/beast-packages.txt            (your own list)
+#   - $RENKU_MOUNT_DIR/*/beast-packages.txt          (lists in your cloned repositories)
+#   - any files given as arguments
+#
+# Packages go to $BEAST2_PACKAGE_DIR (persistent storage in Renku), so they
+# survive session restarts. Already-installed packages are skipped.
+set -uo pipefail
+
+PKG_DIR="${BEAST2_PACKAGE_DIR:-${RENKU_MOUNT_DIR:-$HOME}/.beast/2.7}"
+mkdir -p "$PKG_DIR"
+
+lists=()
+[ -n "${BEAST2_TOOLS:-}" ] && [ -f "$BEAST2_TOOLS/beast-packages.txt" ] && lists+=("$BEAST2_TOOLS/beast-packages.txt")
+if [ -n "${RENKU_MOUNT_DIR:-}" ]; then
+  for f in "$RENKU_MOUNT_DIR/beast-packages.txt" "$RENKU_MOUNT_DIR"/*/beast-packages.txt; do
+    [ -f "$f" ] && lists+=("$f")
+  done
+fi
+for f in "$@"; do [ -f "$f" ] && lists+=("$f"); done
+
+# Serialise concurrent runs (session start-up and run_beast.sh may overlap).
+exec 9>"$PKG_DIR/.install.lock"
+command -v flock >/dev/null 2>&1 && flock 9
+
+status=0
+for list in "${lists[@]}"; do
+  while read -r name version _; do
+    case "$name" in ''|'#'*) continue ;; esac
+    if [ -d "$PKG_DIR/$name" ]; then
+      echo "[beast-packages] $name already installed"
+      continue
+    fi
+    echo "[beast-packages] installing $name ${version:-} (from $list)"
+    if [ -n "${version:-}" ]; then
+      packagemanager -add "$name" -version "$version" || status=1
+    else
+      packagemanager -add "$name" || status=1
+    fi
+  done < "$list"
+done
+exit $status

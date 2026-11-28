@@ -1,0 +1,10 @@
+[Desktop Entry]
+Version=1.0
+Type=Application
+Name=BEAST 2
+Comment=Run a BEAST 2 analysis (choose an XML file)
+Exec=/opt/conda/envs/beast2/bin/beast
+Icon=/opt/beast2-tools/icons/beast.png
+Terminal=false
+Path=/home/jovyan/work
+Categories=Science;Biology;

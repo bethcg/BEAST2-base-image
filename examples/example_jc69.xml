@@ -1,0 +1,86 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<!--
+  Minimal BEAST 2.7 example: 6 synthetic taxa, Jukes-Cantor substitution model,
+  strict clock, Yule tree prior. Runs in well under a minute. Use it to check that
+  the environment works (`run_beast.sh`) and as a template for your own XML files.
+  Outputs: example_jc69.log (trace) and example_jc69.trees (posterior trees).
+-->
+<beast version="2.7" namespace="beast.base.inference:beast.base.evolution.alignment">
+
+  <data id="alignment" spec="beast.base.evolution.alignment.Alignment" dataType="nucleotide">
+    <sequence id="seq_taxonA" spec="Sequence" taxon="taxonA" totalcount="4" value="GCTAAAGACAATTCGAGAACATACACGTCAGCACGAAACTTGTTGGCTCAGTGGGACTCGCTTAAGGGTTAACTAAATGGGATGCATACGCCTTTACTTGCTGTGTCCATCCCATCGGAC"/>
+    <sequence id="seq_taxonB" spec="Sequence" taxon="taxonB" totalcount="4" value="GCTCAAGACAATTACAGAACATACACGTCAGCACGAAACTTGTTGGTTCAGTGGGAATCGCTTAAGGGATAAATAAGTGGGATGCATACGCCTTTACTTGCTGTGTCCATCACATCGGAC"/>
+    <sequence id="seq_taxonC" spec="Sequence" taxon="taxonC" totalcount="4" value="GCTAAAGACAATTAGAGAATATACACGTCAGCGCGAAACTTGTTGGCTCAGTGGGAATCCATTAAGGGTTAACTAAGCCGGATGCATACGCCTTTACTTGCTGTGTCCATCCCATCGGAC"/>
+    <sequence id="seq_taxonD" spec="Sequence" taxon="taxonD" totalcount="4" value="GCTAAACCAACTTTCATAACATACACGTCAGCACGAAACTTGTGGGCCCACCGTGAATCGCCTAAGGGTTAAGTAAGTGTGGTGCAGACGCCTTTACTTGCTTTGTCCACCCCATTGGAC"/>
+    <sequence id="seq_taxonE" spec="Sequence" taxon="taxonE" totalcount="4" value="GCAAAACCAAATTGCATATCTTACACGTCAGCAGGAAACTTGTTGGCCCACCGTGAATCGCTTAAGGCTTAAGTAAGTGTGGTGCAGACGCCTTTACTTGCTTTGTTCACCCCATTGGAC"/>
+    <sequence id="seq_taxonF" spec="Sequence" taxon="taxonF" totalcount="4" value="GCTAAAGACAATTACATAACATACATGTTAGCACGAAATTTGGTGACCCAGTGTGAATCGCTTGAGCGGAAAGTAAGTGTGATGCATACCCCTTAACGTTCTGCCTCCACACCATCAGAC"/>
+  </data>
+
+  <run id="mcmc" spec="beast.base.inference.MCMC" chainLength="200000">
+
+    <state id="state" spec="beast.base.inference.State" storeEvery="5000">
+      <tree id="Tree" spec="beast.base.evolution.tree.Tree" name="stateNode">
+        <taxonset id="TaxonSet" spec="beast.base.evolution.alignment.TaxonSet">
+          <alignment idref="alignment"/>
+        </taxonset>
+      </tree>
+      <parameter id="birthRate" spec="beast.base.inference.parameter.RealParameter" name="stateNode" lower="0.0">1.0</parameter>
+    </state>
+
+    <init id="RandomTree" spec="beast.base.evolution.tree.coalescent.RandomTree" estimate="false" initial="@Tree" taxa="@alignment">
+      <populationModel id="ConstantPopulation" spec="beast.base.evolution.tree.coalescent.ConstantPopulation">
+        <parameter id="randomPopSize" spec="beast.base.inference.parameter.RealParameter" name="popSize">1.0</parameter>
+      </populationModel>
+    </init>
+
+    <distribution id="posterior" spec="beast.base.inference.CompoundDistribution">
+      <distribution id="prior" spec="beast.base.inference.CompoundDistribution">
+        <distribution id="YuleModel" spec="beast.base.evolution.speciation.YuleModel" birthDiffRate="@birthRate" tree="@Tree"/>
+        <prior id="BirthRatePrior" spec="beast.base.inference.distribution.Prior" name="distribution" x="@birthRate">
+          <distr id="BirthRateDistr" spec="beast.base.inference.distribution.Uniform" upper="1000.0"/>
+        </prior>
+      </distribution>
+      <distribution id="likelihood" spec="beast.base.inference.CompoundDistribution">
+        <distribution id="treeLikelihood" spec="beast.base.evolution.likelihood.TreeLikelihood" data="@alignment" tree="@Tree">
+          <siteModel id="SiteModel" spec="beast.base.evolution.sitemodel.SiteModel">
+            <parameter id="mutationRate" spec="beast.base.inference.parameter.RealParameter" estimate="false" name="mutationRate">1.0</parameter>
+            <substModel id="JC69" spec="beast.base.evolution.substitutionmodel.JukesCantor"/>
+          </siteModel>
+          <branchRateModel id="StrictClock" spec="beast.base.evolution.branchratemodel.StrictClockModel">
+            <parameter id="clockRate" spec="beast.base.inference.parameter.RealParameter" estimate="false" name="clock.rate">1.0</parameter>
+          </branchRateModel>
+        </distribution>
+      </distribution>
+    </distribution>
+
+    <operator id="BirthRateScaler" spec="beast.base.evolution.operator.ScaleOperator" parameter="@birthRate" scaleFactor="0.75" weight="3.0"/>
+    <operator id="TreeScaler" spec="beast.base.evolution.operator.ScaleOperator" scaleFactor="0.5" tree="@Tree" weight="3.0"/>
+    <operator id="TreeRootScaler" spec="beast.base.evolution.operator.ScaleOperator" rootOnly="true" scaleFactor="0.5" tree="@Tree" weight="3.0"/>
+    <operator id="UniformOperator" spec="beast.base.evolution.operator.Uniform" tree="@Tree" weight="30.0"/>
+    <operator id="SubtreeSlide" spec="beast.base.evolution.operator.SubtreeSlide" tree="@Tree" weight="15.0"/>
+    <operator id="NarrowExchange" spec="beast.base.evolution.operator.Exchange" tree="@Tree" weight="15.0"/>
+    <operator id="WideExchange" spec="beast.base.evolution.operator.Exchange" isNarrow="false" tree="@Tree" weight="3.0"/>
+    <operator id="WilsonBalding" spec="beast.base.evolution.operator.WilsonBalding" tree="@Tree" weight="3.0"/>
+
+    <logger id="tracelog" spec="beast.base.inference.Logger" fileName="$(filebase).log" logEvery="1000" sanitiseHeaders="true" sort="smart">
+      <log idref="posterior"/>
+      <log idref="likelihood"/>
+      <log idref="prior"/>
+      <log idref="treeLikelihood"/>
+      <log id="TreeHeight" spec="beast.base.evolution.tree.TreeHeightLogger" tree="@Tree"/>
+      <log idref="YuleModel"/>
+      <log idref="birthRate"/>
+    </logger>
+
+    <logger id="screenlog" spec="beast.base.inference.Logger" logEvery="20000">
+      <log idref="posterior"/>
+      <log idref="likelihood"/>
+      <log idref="prior"/>
+    </logger>
+
+    <logger id="treelog" spec="beast.base.inference.Logger" fileName="$(filebase).trees" logEvery="1000" mode="tree">
+      <log id="TreeWithMetaDataLogger" spec="beast.base.evolution.TreeWithMetaDataLogger" tree="@Tree"/>
+    </logger>
+
+  </run>
+</beast>

@@ -1,0 +1,10 @@
+[Desktop Entry]
+Version=1.0
+Type=Application
+Name=DensiTree
+Comment=Visualise posterior tree sets
+Exec=/opt/conda/envs/beast2/bin/densitree
+Icon=/opt/beast2-tools/icons/densitree.png
+Terminal=false
+Path=/home/jovyan/work
+Categories=Science;Biology;

@@ -1,0 +1,49 @@
+name: ci
+# Checks that the pinned environment still resolves and that the example
+# analysis runs end to end with the helper scripts.
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  example:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        shell: bash -el {0}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: mamba-org/setup-micromamba@v2
+        with:
+          environment-file: environment.yml
+          cache-environment: true
+      - name: Versions and BEAGLE
+        run: |
+          beast -version
+          beast -beagle_info
+      - name: Start-up script and package directory
+        env:
+          RENKU_MOUNT_DIR: ${{ runner.temp }}/mount
+          CNB_APP_DIR: ${{ github.workspace }}
+        run: |
+          mkdir -p "$RENKU_MOUNT_DIR"
+          bash init.d/10-beast2-setup.sh 3>env.toml
+          cat env.toml
+          grep -q '^BEAST2_TOOLS = ' env.toml
+          grep -q 'beast.user.package.dir' env.toml
+      - name: Run the example analysis
+        env:
+          BEAST2_TOOLS: ${{ github.workspace }}
+          RENKU_MOUNT_DIR: ${{ runner.temp }}/mount
+          JAVA_TOOL_OPTIONS: -Dbeast.user.package.dir=${{ runner.temp }}/mount/.beast/2.7
+        run: |
+          export PATH="$PWD/scripts:$PATH"
+          cd "$RUNNER_TEMP" && beast2-example ex && cd ex
+          XML=example_jc69.xml SEED=1 THREADS=2 run_beast.sh
+          test -s results/example_jc69-seed1/example_jc69.mcc.tree
+          test -s results/example_jc69-seed1/example_jc69.convergence.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: example-results
+          path: ${{ runner.temp }}/ex/results

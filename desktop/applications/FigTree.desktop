@@ -1,0 +1,10 @@
+[Desktop Entry]
+Version=1.0
+Type=Application
+Name=FigTree
+Comment=View and export annotated trees
+Exec=/opt/conda/envs/beast2/bin/figtree
+Icon=/opt/beast2-tools/icons/figtree.png
+Terminal=false
+Path=/home/jovyan/work
+Categories=Science;Biology;

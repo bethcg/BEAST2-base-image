@@ -1,0 +1,11 @@
+# BEAST 2 packages installed automatically in every session and job.
+# One package name per line, as listed by `packagemanager -list`.
+# Optionally pin a version: `bdsky 1.5.1`
+# Lines starting with # are ignored.
+#
+# Examples (uncomment what your analyses need):
+# bdsky
+# SNAPP
+# BEAST_CLASSIC
+# ORC
+# SA

@@ -1,0 +1,9 @@
+#!/usr/bin/env bash
+# Copy the bundled example analyses into a folder you can edit (default: ./beast2-examples).
+set -euo pipefail
+DEST="${1:-beast2-examples}"
+SRC="${BEAST2_TOOLS:?BEAST2_TOOLS is not set}/examples"
+mkdir -p "$DEST"
+cp -n "$SRC"/* "$DEST"/
+echo "Examples copied to $DEST. Try:"
+echo "  cd $DEST && XML=example_jc69.xml SEED=1 run_beast.sh"

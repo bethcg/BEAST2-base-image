@@ -1,0 +1,10 @@
+[Desktop Entry]
+Version=1.0
+Type=Application
+Name=BEAUti
+Comment=Create BEAST 2 XML files and manage BEAST packages
+Exec=/opt/conda/envs/beast2/bin/beauti
+Icon=/opt/beast2-tools/icons/beauti.png
+Terminal=false
+Path=/home/jovyan/work
+Categories=Science;Biology;

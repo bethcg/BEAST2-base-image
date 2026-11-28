@@ -1,0 +1,10 @@
+[Desktop Entry]
+Version=1.0
+Type=Application
+Name=TreeAnnotator
+Comment=Summarise posterior trees into an MCC tree
+Exec=/opt/conda/envs/beast2/bin/treeannotator
+Icon=/opt/beast2-tools/icons/treeannotator.png
+Terminal=false
+Path=/home/jovyan/work
+Categories=Science;Biology;
