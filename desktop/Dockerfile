@@ -17,14 +17,13 @@ RUN mamba env create -y -q -p /opt/conda/envs/beast2 -f /tmp/beast2-environment.
 USER root
 RUN mkdir -p /opt/beast2-tools/icons && chown -R jovyan:users /opt/beast2-tools
 USER jovyan
-COPY --chown=jovyan:users scripts /opt/beast2-tools/scripts
+COPY --chown=jovyan:users --chmod=755 scripts /opt/beast2-tools/scripts
 COPY --chown=jovyan:users examples /opt/beast2-tools/examples
 COPY --chown=jovyan:users beast-packages.txt /opt/beast2-tools/beast-packages.txt
 
 # Desktop shortcuts (same pattern as the Git GUI shortcuts of the base image).
-COPY --chown=jovyan:users desktop/applications/*.desktop /home/jovyan/Desktop/
-RUN chmod +x /opt/beast2-tools/scripts/* /home/jovyan/Desktop/*.desktop \
- && for app in beauti beast densitree tracer figtree treeannotator logcombiner; do \
+COPY --chown=jovyan:users --chmod=755 desktop/applications/*.desktop /home/jovyan/Desktop/
+RUN for app in beauti beast densitree tracer figtree treeannotator logcombiner; do \
       icon="$(find /opt/conda/envs/beast2 -iname "${app}*.png" 2>/dev/null | sort | tail -1)"; \
       [ -n "$icon" ] && cp "$icon" "/opt/beast2-tools/icons/${app}.png" || true; \
     done
@@ -37,4 +36,4 @@ ENV BEAST2_TOOLS=/opt/beast2-tools \
     JAVA_TOOL_OPTIONS="-Dbeast.user.package.dir=/home/jovyan/work/.beast/2.7" \
     PATH=/home/jovyan/.local/bin:/opt/conda/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:/home/jovyan/.renku/bin:/opt/conda/envs/beast2/bin:/opt/beast2-tools/scripts
 
-WORKDIR /home/jovyan/work
+# Renku mounts persistent storage at /home/jovyan/work and starts there.
