@@ -6,7 +6,8 @@ dependencies:
   # Pinned so that every member of the group gets the same tools.
   # Bump deliberately, and note the change in README.md.
   - beast2=2.7.7       # beast, beauti, treeannotator, logcombiner, loganalyser, densitree, packagemanager
-  - beagle-lib=4.2.0   # fast likelihood library used by `beast -beagle`
+  - beagle-lib=4.0.1   # fast likelihood library used by `beast -beagle`
+                       # (4.2.0 crashes in beagleLoadPlugins on some CPUs; re-test before bumping)
   - figtree=1.4.4
   - tracer=1.7.2
   - openjdk=17         # runtime for FigTree and Tracer

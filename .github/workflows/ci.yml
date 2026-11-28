@@ -9,6 +9,11 @@ on:
 jobs:
   example:
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        # Several runners: BEAGLE problems can depend on the CPU of the machine.
+        attempt: [1, 2, 3]
     defaults:
       run:
         shell: bash -el {0}
@@ -53,5 +58,5 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: example-results
+          name: example-results-${{ matrix.attempt }}
           path: ${{ runner.temp }}/ex/results

@@ -1,6 +1,6 @@
 # BEAST 2 on RenkuLab
 
-A reusable BEAST 2 environment for RenkuLab: **BEAST 2.7.7, BEAGLE, BEAUti, Tracer,
+A reusable BEAST 2 environment for RenkuLab: **BEAST 2.7.7, BEAGLE 4.0.1, BEAUti, Tracer,
 FigTree and DensiTree**, usable in three ways from one Renku project:
 
 | Launcher | Use it for | GUIs |
