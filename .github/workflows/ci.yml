@@ -40,10 +40,18 @@ jobs:
         run: |
           export PATH="$PWD/scripts:$PATH"
           cd "$RUNNER_TEMP" && beast2-example ex && cd ex
-          XML=example_jc69.xml SEED=1 THREADS=2 run_beast.sh
+          XML=example_jc69.xml SEED=1 THREADS=2 run_beast.sh > "$RUNNER_TEMP/run.log" 2>&1 \
+            || { cat "$RUNNER_TEMP/run.log"; exit 1; }
+          cat "$RUNNER_TEMP/run.log"
           test -s results/example_jc69-seed1/example_jc69.mcc.tree
           test -s results/example_jc69-seed1/example_jc69.convergence.txt
+      - name: Report the end of the run log
+        if: failure()
+        run: |
+          tail -n 15 "$RUNNER_TEMP/run.log" 2>/dev/null | grep -v '^Picked up JAVA_TOOL_OPTIONS' \
+            | sed 's/%/%25/g' | while IFS= read -r line; do echo "::error title=run_beast.sh::$line"; done
       - uses: actions/upload-artifact@v4
+        if: always()
         with:
           name: example-results
           path: ${{ runner.temp }}/ex/results

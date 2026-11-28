@@ -14,6 +14,9 @@ RUN mamba env create -y -q -p /opt/conda/envs/beast2 -f /tmp/beast2-environment.
  && rm /tmp/beast2-environment.yml
 
 # Helper scripts, examples and default package list from this repository.
+USER root
+RUN mkdir -p /opt/beast2-tools/icons && chown -R jovyan:users /opt/beast2-tools
+USER jovyan
 COPY --chown=jovyan:users scripts /opt/beast2-tools/scripts
 COPY --chown=jovyan:users examples /opt/beast2-tools/examples
 COPY --chown=jovyan:users beast-packages.txt /opt/beast2-tools/beast-packages.txt
@@ -21,7 +24,6 @@ COPY --chown=jovyan:users beast-packages.txt /opt/beast2-tools/beast-packages.tx
 # Desktop shortcuts (same pattern as the Git GUI shortcuts of the base image).
 COPY --chown=jovyan:users desktop/applications/*.desktop /home/jovyan/Desktop/
 RUN chmod +x /opt/beast2-tools/scripts/* /home/jovyan/Desktop/*.desktop \
- && mkdir -p /opt/beast2-tools/icons \
  && for app in beauti beast densitree tracer figtree treeannotator logcombiner; do \
       icon="$(find /opt/conda/envs/beast2 -iname "${app}*.png" 2>/dev/null | sort | tail -1)"; \
       [ -n "$icon" ] && cp "$icon" "/opt/beast2-tools/icons/${app}.png" || true; \
