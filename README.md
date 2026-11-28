@@ -10,7 +10,7 @@ FigTree and DensiTree**, usable in three ways from one Renku project:
 | **Job** | Full MCMC chains (hours to days), replicate runs | — |
 
 All three use the same pinned tools (`environment.yml`), the same helper scripts and the
-same persistent BEAST package folder, so an XML prepared in BEAUti runs unchanged as a job.
+same BEAST package list (`beast-packages.txt`), so an XML prepared in BEAUti runs unchanged as a job.
 
 ---
 
@@ -32,9 +32,10 @@ Starts a Linux desktop in your browser with shortcuts for **BEAUti, BEAST, Trace
 FigTree, DensiTree, TreeAnnotator and LogCombiner**. Everything is also on the
 `PATH` of the desktop terminal (`beauti`, `tracer`, `figtree`, …).
 
-- Save your work under `/home/jovyan/work`; that folder is persistent.
-- BEAST packages installed from BEAUti (*File → Manage Packages*) go to persistent storage
-  and are available in the other launchers too.
+- Save your work under `/home/jovyan/work`; it is kept while the session is paused and resumed.
+  Push XML files to your git repository to use them in other sessions and jobs.
+- BEAST packages installed from BEAUti (*File → Manage Packages*) are kept in the session's
+  storage. Add them to `beast-packages.txt` to get them in every new session and job.
 
 ## VS Code launcher
 
@@ -72,8 +73,8 @@ To submit replicates, override the command per submission with a unique submissi
 
 ## BEAST packages
 
-Packages are stored in `$BEAST2_PACKAGE_DIR` (persistent storage) and installed
-automatically from every `beast-packages.txt` found in:
+Packages are stored in `$BEAST2_PACKAGE_DIR` (the session's storage, kept across pause/resume)
+and installed automatically at start-up from every `beast-packages.txt` found in:
 
 - this repository (group-wide defaults),
 - the top of your work folder (`/home/renku/work/beast-packages.txt`),
@@ -86,7 +87,7 @@ One package per line, optionally with a version (`bdsky 1.5.1`). Install by hand
 
 ## Reusing this for your own project
 
-Copy the Renku project (it is set up as a template), then add **your own analysis
+Copy the Renku project (*Copy project* on its page), then add **your own analysis
 repository** and a **writable data connector** for results. Keep XML files and a
 `beast-packages.txt` in your analysis repository; the environment comes from here.
 
